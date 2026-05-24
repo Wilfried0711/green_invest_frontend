@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green Invest — Créer un compte</title>
+  <link rel="shortcut icon" href="assets/images/favicon.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #2ecc71; --green-dk: #1a8a4a; --green-xl: #0d2b1a;
+      --bg: #060e14; --card: rgba(8,18,28,.86); --border: rgba(46,204,113,.15);
+      --text: #ddeae2; --muted: #5a7a62; --line: rgba(255,255,255,.06);
+    }
+    html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+    .bg-scene {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 55% at 15% 75%, rgba(14,62,30,.52) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 85% 15%, rgba(8,42,20,.46) 0%, transparent 60%),
+        radial-gradient(ellipse 90% 70% at 50% 50%, rgba(3,10,6,.88) 0%, transparent 100%),
+        url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1600&q=80') center/cover no-repeat;
+    }
+
+    .page { position: relative; z-index: 10; display: flex; min-height: 100vh; }
+
+    /* Brand panel */
+    .brand-panel {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 52px 64px;
+      border-right: 1px solid var(--border);
+    }
+    .brand-label {
+      font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; color: var(--green);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 36px;
+    }
+    .brand-label::before { content: ''; width: 24px; height: 1px; background: var(--green); }
+    .brand-panel h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px, 3.2vw, 44px); font-weight: 800; line-height: 1.12; margin-bottom: 16px;
+    }
+    .brand-panel h1 em { color: var(--green); font-style: normal; }
+    .brand-panel p { font-size: 14px; color: var(--muted); line-height: 1.75; max-width: 350px; }
+    .features { margin-top: 40px; display: flex; flex-direction: column; gap: 18px; }
+    .feat { display: flex; align-items: flex-start; gap: 14px; }
+    .feat-ico {
+      width: 34px; height: 34px; flex-shrink: 0;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--green-xl);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .feat-ico svg { width: 15px; height: 15px; stroke: var(--green); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .feat-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .feat-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .brand-footer {
+      display: flex; align-items: center; gap: 11px;
+      padding-top: 28px; border-top: 1px solid var(--line); margin-top: 36px;
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--green-dk), var(--green));
+      display: flex; align-items: center; justify-content: center;
+    }
+    .brand-mark svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-name { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
+    .brand-name span { color: var(--green); }
+    .brand-sub { font-size: 10px; color: var(--muted); }
+
+    /* Form panel */
+    .form-panel {
+      width: 450px; flex-shrink: 0;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 48px 50px; background: var(--card);
+      backdrop-filter: blur(22px); border-left: 1px solid var(--border);
+      overflow-y: auto;
+      color: var(--text);
+    }
+    .form-inner { width: 100%; color: var(--text); }
+
+    /* Progress */
+    .progress { margin-bottom: 28px; }
+    .prog-steps { display: flex; align-items: center; margin-bottom: 8px; }
+    .ps { display: flex; align-items: center; gap: 6px; }
+    .ps-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: var(--muted);
+      font-family: 'Syne', sans-serif; transition: all .3s;
+    }
+    .ps-dot.active { border-color: var(--green); color: var(--green); background: var(--green-xl); }
+    /* FIX #4 : done affiche ✓ et non pas un cercle vide */
+    .ps-dot.done { border-color: var(--green); background: var(--green); color: #fff; }
+    .ps-lbl { font-size: 11px; color: var(--muted); }
+    .ps-lbl.active { color: var(--green); font-weight: 600; }
+    .ps-line { flex: 1; height: 1px; background: rgba(255,255,255,.08); margin: 0 8px; transition: background .3s; }
+    .ps-line.done { background: var(--green); }
+    .prog-track { height: 2px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--green-dk), var(--green)); transition: width .4s; }
+
+    .form-title { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+    .form-sub { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+
+    /* Fields */
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .8px; color: #5a7a62; margin-bottom: 6px; }
+    .field-wrap { position: relative; }
+    .field-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; display: flex; align-items: center; opacity: .36; }
+    .field-icon svg { width: 14px; height: 14px; stroke: var(--text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .field input, .field select {
+      width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 7px; padding: 10px 12px 10px 36px; color: var(--text); font-size: 13px;
+      font-family: 'DM Sans', sans-serif; outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(46,204,113,.1); }
+    .field input.valid { border-color: rgba(46,204,113,.35); }
+    .field input.invalid { border-color: rgba(231,76,60,.35); }
+    .field input::placeholder { color: #1e3328; }
+    .field select option { background: #0d1f2d; }
+    .field-hint { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .field-hint.err { color: #c0392b; }
+    .eye-btn { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 0; display: flex; opacity: .38; transition: opacity .2s; }
+    .eye-btn:hover { opacity: .75; }
+    .eye-btn svg { width: 14px; height: 14px; stroke: var(--text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+
+    /* Role selector */
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; }
+    .role-card {
+      border: 1px solid rgba(255,255,255,.08); border-radius: 8px;
+      padding: 11px 12px; cursor: pointer; transition: all .2s; position: relative;
+      background: rgba(255,255,255,.03);
+    }
+    .role-card:hover { border-color: rgba(46,204,113,.28); }
+    .role-card.selected { border-color: var(--green); background: var(--green-xl); }
+    .role-card input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+    .rc-title { font-size: 12px; font-weight: 600; color: #ddeae2; margin-bottom: 3px; }
+    .rc-desc { font-size: 11px; color: #5a7a62; line-height: 1.4; }
+    .rc-dot {
+      position: absolute; top: 10px; right: 10px;
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.15); transition: all .2s;
+    }
+    .role-card.selected .rc-dot { border-color: var(--green); background: var(--green); }
+
+    /* Strength */
+    .str-track { height: 2px; background: rgba(255,255,255,.07); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .str-fill { height: 100%; border-radius: 2px; transition: width .3s, background .3s; width: 0; }
+    .str-lbl { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+    /* Terms */
+    .terms-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 7px; padding: 11px 13px; margin: 14px 0;
+    }
+    .terms-row input[type=checkbox] { margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+    .terms-row label { font-size: 11px; color: #5a7a62; line-height: 1.6; cursor: pointer; }
+    .terms-row a { color: var(--green); text-decoration: none; font-weight: 500; }
+
+    /* Errors */
+    .error-box { background: rgba(231,76,60,.1); border: 1px solid rgba(231,76,60,.25); border-radius: 6px; padding: 10px 13px; font-size: 12px; color: #c0392b; margin-bottom: 12px; display: none; }
+    .error-box.show { display: block; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, var(--green-dk), var(--green));
+      border: none; border-radius: 7px; padding: 12px; color: #fff; font-size: 13px;
+      font-weight: 700; font-family: 'Syne', sans-serif; letter-spacing: .3px;
+      cursor: pointer; transition: transform .15s, box-shadow .15s, opacity .15s; margin-top: 4px;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(46,204,113,.25); }
+    .btn-primary.loading { opacity: .65; pointer-events: none; }
+    .spinner { display: none; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.35); border-right-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 7px; }
+    .btn-primary.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-secondary { width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); border-radius: 7px; padding: 10px; color: #5a7a62; font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .15s; margin-top: 6px; }
+    .btn-secondary:hover { background: rgba(255,255,255,.08); color: var(--text); }
+
+    .login-link { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+    .login-link a { color: var(--green); text-decoration: none; font-weight: 500; }
+
+    /* Success */
+    .success-view { display: none; text-align: center; padding: 16px 0; }
+    .success-view.show { display: block; }
+    .sv-icon { width: 52px; height: 52px; margin: 0 auto 18px; background: rgba(46,204,113,.1); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .sv-icon svg { width: 24px; height: 24px; stroke: var(--green); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sv-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .sv-sub { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 22px; }
+    .sv-card { background: rgba(46,204,113,.06); border: 1px solid var(--border); border-radius: 9px; padding: 14px 18px; margin-bottom: 20px; text-align: left; }
+    .sv-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+    .sv-row:last-child { border-bottom: none; }
+    .sv-key { font-size: 11px; color: var(--muted); }
+    .sv-val { font-size: 12px; font-weight: 500; }
+    .role-tag { font-size: 10px; font-weight: 600; padding: 2px 9px; border-radius: 4px; background: rgba(46,204,113,.1); color: var(--green); border: 1px solid var(--border); }
+
+    @media (max-width: 880px) { .brand-panel { display: none; } .form-panel { width: 100%; border: none; } }
+    @media (max-width: 480px) { .form-panel { padding: 32px 22px; } .role-grid, .row2 { grid-template-columns: 1fr; } }
+
+    /* ══════════════════════════════════════════
+       SUPER ADMIN SETUP OVERLAY
+    ══════════════════════════════════════════ */
+    #sa-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(ellipse 70% 60% at 20% 80%, rgba(60,20,80,.55) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 20%, rgba(30,10,50,.4) 0%, transparent 60%),
+        rgba(4, 8, 14, 0.96);
+      backdrop-filter: blur(18px);
+      animation: saFadeIn .35s ease;
+    }
+    @keyframes saFadeIn { from { opacity:0; } to { opacity:1; } }
+
+    .sa-card {
+      width: 100%; max-width: 500px;
+      background: rgba(10, 16, 26, 0.95);
+      border: 1px solid rgba(155,89,182,.22);
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: 0 40px 100px rgba(0,0,0,.7), 0 0 0 1px rgba(155,89,182,.06), inset 0 1px 0 rgba(255,255,255,.04);
+      overflow: hidden;
+      animation: saSlideUp .4s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes saSlideUp { from { transform:translateY(24px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+    .sa-header {
+      background: linear-gradient(135deg, rgba(108,52,131,.35), rgba(155,89,182,.15));
+      border-bottom: 1px solid rgba(155,89,182,.18);
+      padding: 22px 32px 20px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .sa-header-icon {
+      width: 42px; height: 42px; flex-shrink: 0;
+      background: linear-gradient(135deg, #6c3483, #9b59b6);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 16px rgba(155,89,182,.4);
+    }
+    .sa-header-icon svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sa-header-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+    .sa-header-sub { font-size: 11px; color: rgba(155,89,182,.8); letter-spacing: .3px; }
+
+    .sa-body { padding: 28px 32px 32px; }
+
+    .sa-steps { display: flex; align-items: center; margin-bottom: 22px; }
+    .sa-step { display: flex; flex-direction: column; align-items: center; }
+    .sa-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; font-family: 'Syne', sans-serif;
+      border: 1.5px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04);
+      color: #3a4a52; transition: all .3s;
+    }
+    .sa-dot.active { border-color: #9b59b6; color: #9b59b6; background: rgba(155,89,182,.12); box-shadow: 0 0 10px rgba(155,89,182,.25); }
+    .sa-dot.done { border-color: var(--green); background: var(--green-dk); color: #fff; }
+    .sa-dot-lbl { font-size: 9px; color: #3a4a52; margin-top: 4px; letter-spacing: .4px; text-transform: uppercase; white-space: nowrap; }
+    .sa-dot-lbl.active { color: #9b59b6; }
+    .sa-dot-lbl.done { color: var(--green); }
+    .sa-line { flex: 1; height: 1px; background: rgba(255,255,255,.07); margin: 0 6px 16px; transition: background .3s; }
+    .sa-line.done { background: var(--green-dk); }
+
+    .sa-field { margin-bottom: 13px; }
+    .sa-field label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: #5a6a72; margin-bottom: 6px; }
+    .sa-field-wrap { position: relative; }
+    .sa-field-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .3; display: flex; }
+    .sa-field-ico svg { width: 13px; height: 13px; stroke: #ddeae2; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sa-field input {
+      width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 7px; padding: 10px 12px 10px 36px; color: #ddeae2; font-size: 13px;
+      font-family: 'DM Sans', sans-serif; outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .sa-field input:focus { border-color: #9b59b6; box-shadow: 0 0 0 3px rgba(155,89,182,.12); }
+    .sa-field input::placeholder { color: #1e2a34; }
+    .sa-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sa-eye { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 0; display: flex; opacity: .32; transition: opacity .2s; }
+    .sa-eye:hover { opacity: .7; }
+    .sa-eye svg { width: 13px; height: 13px; stroke: #ddeae2; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .sa-strength { margin-top: 6px; display: flex; gap: 4px; align-items: center; }
+    .sa-seg { height: 3px; flex: 1; border-radius: 2px; background: rgba(255,255,255,.07); transition: background .25s; }
+    .sa-strength-lbl { font-size: 10px; color: #3a5442; margin-left: 8px; white-space: nowrap; transition: color .25s; }
+
+    .sa-err { background: rgba(231,76,60,.09); border: 1px solid rgba(231,76,60,.22); border-radius: 6px; padding: 9px 13px; font-size: 12px; color: #c0392b; margin-bottom: 14px; display: none; }
+    .sa-err.show { display: block; }
+
+    .sa-recap { background: rgba(155,89,182,.07); border: 1px solid rgba(155,89,182,.15); border-radius: 9px; padding: 14px 18px; margin-bottom: 18px; }
+    .sa-recap-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: 12px; }
+    .sa-recap-row:last-child { border-bottom: none; }
+    .sa-recap-key { font-size: 10px; color: #5a6a72; text-transform: uppercase; letter-spacing: .4px; }
+    .sa-recap-val { color: #ddeae2; font-size: 12px; }
+
+    .sa-actions { display: flex; gap: 9px; margin-top: 4px; }
+    .sa-btn-back {
+      flex: 1; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+      border-radius: 7px; padding: 10px 14px; color: #5a6a72; font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .sa-btn-back:hover { background: rgba(255,255,255,.09); color: #ddeae2; }
+    .sa-btn-back svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sa-btn-next {
+      flex: 2; background: linear-gradient(135deg, #6c3483, #9b59b6);
+      border: none; border-radius: 7px; padding: 11px 14px;
+      color: #fff; font-size: 13px; font-weight: 700; font-family: 'Syne', sans-serif;
+      cursor: pointer; transition: transform .15s, box-shadow .15s, opacity .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      letter-spacing: .2px;
+    }
+    .sa-btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(155,89,182,.35); }
+    .sa-btn-next:disabled { opacity: .5; pointer-events: none; }
+    .sa-btn-next svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sa-spinner { width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.3); border-right-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; display: none; }
+    .sa-btn-next.loading .sa-spinner { display: block; }
+    .sa-btn-next.loading .sa-btn-icon { display: none; }
+
+    .sa-locked { text-align: center; padding: 8px 0 4px; }
+    .sa-lock-ico {
+      width: 56px; height: 56px; margin: 0 auto 16px;
+      background: rgba(231,76,60,.08); border: 1px solid rgba(231,76,60,.2);
+      border-radius: 13px; display: flex; align-items: center; justify-content: center;
+    }
+    .sa-lock-ico svg { width: 24px; height: 24px; stroke: #e74c3c; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sa-lock-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .sa-lock-sub { font-size: 12px; color: #5a6a72; line-height: 1.65; margin-bottom: 20px; }
+    .sa-lock-info { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #5a6a72; text-align: left; line-height: 1.7; margin-bottom: 20px; }
+    .sa-lock-info strong { color: #ddeae2; }
+    .sa-btn-login {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--green-dk), var(--green));
+      border: none; border-radius: 7px; padding: 11px 22px;
+      color: #fff; font-size: 13px; font-weight: 700; font-family: 'Syne', sans-serif;
+      cursor: pointer; text-decoration: none; transition: transform .15s, box-shadow .15s;
+    }
+    .sa-btn-login:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(46,204,113,.28); }
+    .sa-btn-login svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+
+<div class="bg-scene"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SUPER ADMIN SETUP OVERLAY
+════════════════════════════════════════════════════════════════════ -->
+<div id="sa-overlay" style="display:none">
+  <div class="sa-card">
+    <div class="sa-header">
+      <div class="sa-header-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="sa-header-text">
+        <div class="sa-header-title">Initialisation du Super Admin</div>
+        <div class="sa-header-sub">Opération unique · Accès irréversible</div>
+      </div>
+    </div>
+    <div class="sa-body">
+
+      <!-- ── LOCKED state ── -->
+      <div id="sa-locked" style="display:none">
+        <div class="sa-locked">
+          <div class="sa-lock-ico">
+            <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1" fill="#e74c3c"/></svg>
+          </div>
+          <div class="sa-lock-title">Page verrouillée</div>
+          <div class="sa-lock-sub">Le Super Admin a déjà été créé. Cette fonctionnalité est <strong style="color:#e74c3c">définitivement désactivée</strong>.</div>
+          <div class="sa-lock-info" id="sa-lock-info"></div>
+          <a href="login.html" class="sa-btn-login">
+            <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Se connecter
+          </a>
+        </div>
+      </div>
+
+      <!-- ── FORM state ── -->
+      <div id="sa-form-state">
+        <div class="sa-steps" id="sa-step-bar">
+          <div class="sa-step">
+            <div class="sa-dot active" id="sa-d1">1</div>
+            <div class="sa-dot-lbl active" id="sa-l1">Identité</div>
+          </div>
+          <div class="sa-line" id="sa-ln1"></div>
+          <div class="sa-step">
+            <div class="sa-dot" id="sa-d2">2</div>
+            <div class="sa-dot-lbl" id="sa-l2">Sécurité</div>
+          </div>
+          <div class="sa-line" id="sa-ln2"></div>
+          <div class="sa-step">
+            <div class="sa-dot" id="sa-d3">3</div>
+            <div class="sa-dot-lbl" id="sa-l3">Validation</div>
+          </div>
+        </div>
+
+        <div class="sa-err" id="sa-err"></div>
+
+        <!-- STEP 1 — Identité -->
+        <div id="sa-step1">
+          <div class="sa-grid2">
+            <div class="sa-field">
+              <label>Prénom</label>
+              <div class="sa-field-wrap">
+                <span class="sa-field-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                <input type="text" id="sa-prenom" placeholder="ex. Kwame" autocomplete="given-name">
+              </div>
+            </div>
+            <div class="sa-field">
+              <label>Nom</label>
+              <div class="sa-field-wrap">
+                <span class="sa-field-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+                <input type="text" id="sa-nom" placeholder="ex. Mensah" autocomplete="family-name">
+              </div>
+            </div>
+          </div>
+          <div class="sa-field">
+            <label>Identifiant de connexion</label>
+            <div class="sa-field-wrap">
+              <span class="sa-field-ico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <input type="text" id="sa-username" placeholder="ex. superadmin" autocomplete="username">
+            </div>
+          </div>
+          <div class="sa-field">
+            <label>Adresse e-mail</label>
+            <div class="sa-field-wrap">
+              <span class="sa-field-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+              <input type="email" id="sa-email" placeholder="admin@greeinvest.ci" autocomplete="email">
+            </div>
+          </div>
+          <div class="sa-actions">
+            <button type="button" class="sa-btn-next" style="flex:1" onclick="saStep2()">
+              <span class="sa-btn-icon"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+              Continuer
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2 — Sécurité -->
+        <div id="sa-step2" style="display:none">
+          <div class="sa-field">
+            <label>Mot de passe</label>
+            <div class="sa-field-wrap">
+              <span class="sa-field-ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <input type="password" id="sa-pass" placeholder="8 caractères minimum" autocomplete="new-password" oninput="saCheckStrength(this.value)">
+              <button class="sa-eye" type="button" onclick="saToggleEye('sa-pass','sa-eye1')">
+                <svg id="sa-eye1" viewBox="0 0 24 24" style="width:13px;height:13px;stroke:#ddeae2;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="sa-strength">
+              <div class="sa-seg" id="sa-s1"></div>
+              <div class="sa-seg" id="sa-s2"></div>
+              <div class="sa-seg" id="sa-s3"></div>
+              <div class="sa-seg" id="sa-s4"></div>
+              <span class="sa-strength-lbl" id="sa-slbl">—</span>
+            </div>
+          </div>
+          <div class="sa-field">
+            <label>Confirmer le mot de passe</label>
+            <div class="sa-field-wrap">
+              <span class="sa-field-ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <input type="password" id="sa-pass2" placeholder="Répétez le mot de passe" autocomplete="new-password">
+              <button class="sa-eye" type="button" onclick="saToggleEye('sa-pass2','sa-eye2')">
+                <svg id="sa-eye2" viewBox="0 0 24 24" style="width:13px;height:13px;stroke:#ddeae2;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="sa-actions">
+            <button type="button" class="sa-btn-back" onclick="saGoStep(1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Retour</button>
+            <button type="button" class="sa-btn-next" onclick="saStep3()">
+              <span class="sa-btn-icon"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+              Continuer
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3 — Confirmation -->
+        <div id="sa-step3" style="display:none">
+          <div class="sa-recap" id="sa-recap"></div>
+          <div class="sa-actions">
+            <button type="button" class="sa-btn-back" onclick="saGoStep(2)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Retour</button>
+            <button type="button" class="sa-btn-next" id="sa-btn-create" onclick="saCreate()">
+              <span class="sa-spinner"></span>
+              <span class="sa-btn-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              Créer le Super Admin
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /sa-form-state -->
+
+    </div><!-- /sa-body -->
+  </div><!-- /sa-card -->
+</div><!-- /sa-overlay -->
+
+<div class="page">
+  <!-- Panneau gauche -->
+  <div class="brand-panel">
+    <div>
+      <div class="brand-label">Plateforme UEMOA</div>
+      <h1>Accédez aux données<br>d'investissement <em>vert</em><br>en Afrique de l'Ouest</h1>
+      <p>Analyses satellitaires NDVI, scores d'éligibilité ESG et cartographies des opportunités agricoles sur les 8 pays de la zone UEMOA.</p>
+      <div class="features">
+        <div class="feat">
+          <div class="feat-ico">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+          </div>
+          <div>
+            <div class="feat-title">Données satellite Sentinel-2</div>
+            <div class="feat-desc">Indices NDVI, humidité des sols et couverture végétale sur 8 pays</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-ico">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </div>
+          <div>
+            <div class="feat-title">Scores d'éligibilité ESG</div>
+            <div class="feat-desc">Analyse multi-critères conforme à la Taxonomie AMF-UMOA 2024</div>
+          </div>
+        </div>
+        <div class="feat">
+          <div class="feat-ico">
+            <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          </div>
+          <div>
+            <div class="feat-title">Cartographie interactive</div>
+            <div class="feat-desc">Visualisation des zones à fort potentiel agricole et forestier</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="brand-footer">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 0 20A10 10 0 0 1 12 2"/><path d="M12 6c0 0-4 3-4 6s4 6 4 6 4-3 4-6-4-6-4-6z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Green<span>Invest</span></div>
+        <div class="brand-sub">UEMOA Satellite Dashboard</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panneau formulaire -->
+  <div class="form-panel">
+    <div class="form-inner">
+
+      <div class="progress">
+        <div class="prog-steps">
+          <div class="ps"><div class="ps-dot active" id="ps1">1</div><div class="ps-lbl active" id="pl1">Identité</div></div>
+          <div class="ps-line" id="pline1"></div>
+          <div class="ps"><div class="ps-dot" id="ps2">2</div><div class="ps-lbl" id="pl2">Accès</div></div>
+          <div class="ps-line" id="pline2"></div>
+          <div class="ps"><div class="ps-dot" id="ps3">3</div><div class="ps-lbl" id="pl3">Profil</div></div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:33%"></div></div>
+      </div>
+
+      <div class="error-box" id="err-box"></div>
+
+      <!-- Étape 1 -->
+      <div id="step1">
+        <div class="form-title">Créer un compte</div>
+        <div class="form-sub">Étape 1 sur 3 — Informations personnelles</div>
+        <div class="row2">
+          <div class="field">
+            <label>Prénom</label>
+            <div class="field-wrap">
+              <span class="field-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              <input type="text" id="r-prenom" placeholder="Jean" oninput="liveVal(this,2)">
+            </div>
+          </div>
+          <div class="field">
+            <label>Nom</label>
+            <div class="field-wrap">
+              <span class="field-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              <input type="text" id="r-nom" placeholder="Dupont" oninput="liveVal(this,2)">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Organisation</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+            <input type="text" id="r-org" placeholder="Facultatif">
+          </div>
+        </div>
+        <div class="field">
+          <label>Pays</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+            <select id="r-pays">
+              <option value="">Sélectionner</option>
+              <option value="CIV">Côte d'Ivoire</option>
+              <option value="SEN">Sénégal</option>
+              <option value="MLI">Mali</option>
+              <option value="BFA">Burkina Faso</option>
+              <option value="BEN">Bénin</option>
+              <option value="TGO">Togo</option>
+              <option value="NER">Niger</option>
+              <option value="GNB">Guinée-Bissau</option>
+              <option value="OTHER">Autre</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="goStep(2)">Continuer</button>
+        <div class="login-link">Déjà inscrit ? <a href="login.html">Se connecter</a></div>
+      </div>
+
+      <!-- Étape 2 -->
+      <div id="step2" style="display:none">
+        <div class="form-title">Identifiants de connexion</div>
+        <div class="form-sub">Étape 2 sur 3 — Définissez vos accès</div>
+        <div class="field">
+          <label>Identifiant</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <input type="text" id="r-username" placeholder="identifiant" oninput="checkUsername()">
+          </div>
+          <div class="field-hint" id="hint-username">Lettres, chiffres et _ — 3 caractères minimum</div>
+        </div>
+        <div class="field">
+          <label>Adresse e-mail</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+            <input type="email" id="r-email" placeholder="vous@organisation.ci" oninput="liveEmail(this)">
+          </div>
+        </div>
+        <div class="field">
+          <label>Mot de passe</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="r-pass" placeholder="8 caractères minimum" oninput="checkStrength()">
+            <button class="eye-btn" type="button" onclick="togglePwd('r-pass',this)"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="str-track"><div class="str-fill" id="str-fill"></div></div>
+          <div class="str-lbl" id="str-lbl">Entrez un mot de passe</div>
+        </div>
+        <div class="field">
+          <label>Confirmation</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="r-pass2" placeholder="Répéter le mot de passe">
+            <button class="eye-btn" type="button" onclick="togglePwd('r-pass2',this)"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="goStep(3)">Continuer</button>
+        <button class="btn-secondary" onclick="goStep(1)">Retour</button>
+      </div>
+
+      <!-- Étape 3 -->
+      <div id="step3" style="display:none">
+        <div class="form-title">Profil d'utilisation</div>
+        <div class="form-sub">Étape 3 sur 3 — Définissez votre rôle sur la plateforme</div>
+        <div class="field">
+          <label>Vous êtes</label>
+          <div class="role-grid">
+            <div class="role-card selected" data-role="analyste" onclick="selectRole(this)">
+              <input type="radio" name="role" value="analyste" checked>
+              <div class="rc-title">Analyste</div>
+              <div class="rc-desc">Consultation des données et des rapports</div>
+              <div class="rc-dot"></div>
+            </div>
+            <div class="role-card" data-role="investisseur" onclick="selectRole(this)">
+              <input type="radio" name="role" value="investisseur">
+              <div class="rc-title">Investisseur</div>
+              <div class="rc-desc">Accès aux opportunités d'investissement</div>
+              <div class="rc-dot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="field" style="margin-top:6px">
+          <label>Message (facultatif)</label>
+          <div class="field-wrap">
+            <textarea id="r-msg" placeholder="Décrivez brièvement votre intérêt pour la plateforme"
+              style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:10px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;resize:vertical;min-height:76px;transition:border-color .2s"
+              onfocus="this.style.borderColor='#2ecc71'" onblur="this.style.borderColor='rgba(255,255,255,.08)'"></textarea>
+          </div>
+        </div>
+        <div class="terms-row">
+          <input type="checkbox" id="r-terms">
+          <label for="r-terms">J'accepte les <a href="#">conditions d'utilisation</a> et la <a href="#">politique de confidentialité</a> de la plateforme Green Invest UEMOA.</label>
+        </div>
+        <button class="btn-primary" id="btn-register" onclick="doRegister()">
+          <span class="spinner"></span>Créer le compte
+        </button>
+        <button class="btn-secondary" onclick="goStep(2)">Retour</button>
+      </div>
+
+      <!-- Succès -->
+      <div class="success-view" id="success-view">
+        <div class="sv-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="sv-title">Compte créé</div>
+        <div class="sv-sub">Votre compte a été enregistré. Vous pouvez maintenant accéder à la plateforme.</div>
+        <div class="sv-card" id="sv-summary"></div>
+        <a href="index.html" class="btn-primary" style="display:block;text-decoration:none;text-align:center">Accéder au tableau de bord</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ════════════════════════════════════════════
+     UTILITAIRES COMMUNS
+  ════════════════════════════════════════════ */
+
+  /* FIX #10 : échapper les données utilisateur avant injection dans innerHTML */
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;');
+  }
+
+  /* FIX #9 : URL API centralisée et configurable */
+  var API_BASE = window.GI_API_BASE || 'http://localhost:8000/api';
+
+  /* FIX #8 : lecture cookie CSRF pour Django */
+  function getCookie(name) {
+    var match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : '';
+  }
+
+  /* ── Auth autonome (sans dépendance gi-auth.js) ── */
+  (function () {
+    var sess = localStorage.getItem('gi_session');
+    if (sess) {
+      try {
+        var s = JSON.parse(sess);
+        /* FIX #2 : vérifier que le rôle est dans la liste autorisée */
+        var VALID_ROLES = ['analyste', 'investisseur', 'admin', 'superadmin'];
+        if (s && s.role && VALID_ROLES.includes(s.role)) {
+          window.location.href = 'index.html';
+        }
+      } catch (e) { /* session corrompue, on ignore */ }
+    }
+  })();
+
+  var _step = 1, _role = 'analyste';
+  var PAYS = { CIV: "Côte d'Ivoire", SEN: 'Sénégal', MLI: 'Mali', BFA: 'Burkina Faso', BEN: 'Bénin', TGO: 'Togo', NER: 'Niger', GNB: 'Guinée-Bissau', OTHER: 'Autre' };
+  var ROLE_LABELS = { analyste: 'Analyste', investisseur: 'Investisseur' };
+
+  function goStep(n) {
+    clearErr();
+    if (n > _step && !validateStep(_step)) return;
+    _step = n;
+    ['step1', 'step2', 'step3'].forEach(function (id, i) {
+      document.getElementById(id).style.display = (i + 1 === n) ? 'block' : 'none';
+    });
+    document.getElementById('prog-fill').style.width = [33, 66, 100][n - 1] + '%';
+    for (var i = 1; i <= 3; i++) {
+      var dot = document.getElementById('ps' + i), lbl = document.getElementById('pl' + i);
+      if (i < n) {
+        dot.className = 'ps-dot done';
+        /* FIX #4 : afficher ✓ sur les étapes terminées, pas une chaîne vide */
+        dot.textContent = '✓';
+        lbl.className = 'ps-lbl';
+      } else if (i === n) {
+        dot.className = 'ps-dot active';
+        dot.textContent = i;
+        lbl.className = 'ps-lbl active';
+      } else {
+        dot.className = 'ps-dot';
+        dot.textContent = i;
+        lbl.className = 'ps-lbl';
+      }
+      if (i < 3) document.getElementById('pline' + i).className = i < n ? 'ps-line done' : 'ps-line';
+    }
+  }
+
+  /* FIX #6 : regex email fiable */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function validateStep(n) {
+    clearErr();
+    if (n === 1) {
+      if (document.getElementById('r-prenom').value.trim().length < 2) { showErr('Prénom invalide.'); return false; }
+      if (document.getElementById('r-nom').value.trim().length < 2)    { showErr('Nom invalide.'); return false; }
+      if (!document.getElementById('r-pays').value)                    { showErr('Sélectionnez votre pays.'); return false; }
+      return true;
+    }
+    if (n === 2) {
+      var u  = document.getElementById('r-username').value.trim();
+      var em = document.getElementById('r-email').value.trim();
+      var p1 = document.getElementById('r-pass').value;
+      var p2 = document.getElementById('r-pass2').value;
+      if (!u  || !/^[a-zA-Z0-9_]{3,}$/.test(u)) { showErr('Identifiant invalide — 3 caractères min.'); return false; }
+      if (!EMAIL_RE.test(em))                     { showErr('Adresse e-mail invalide.'); return false; }
+      if (p1.length < 8)                           { showErr('Mot de passe trop court — 8 caractères minimum.'); return false; }
+      if (p1 !== p2)                               { showErr('Les mots de passe ne correspondent pas.'); return false; }
+      return true;
+    }
+    if (n === 3) {
+      if (!document.getElementById('r-terms').checked) { showErr("Veuillez accepter les conditions d'utilisation."); return false; }
+      return true;
+    }
+    return true;
+  }
+
+  function liveVal(inp, min) { inp.className = inp.value.trim().length >= min ? 'valid' : ''; }
+  function liveEmail(inp)    { inp.className = EMAIL_RE.test(inp.value) ? 'valid' : ''; }
+
+  function checkUsername() {
+    var inp = document.getElementById('r-username'), hint = document.getElementById('hint-username'), v = inp.value.trim();
+    if (!v) { hint.textContent = 'Lettres, chiffres et _ — 3 caractères minimum'; hint.className = 'field-hint'; inp.className = ''; return; }
+    if (!/^[a-zA-Z0-9_]{3,}$/.test(v)) { hint.textContent = 'Format invalide'; hint.className = 'field-hint err'; inp.className = 'invalid'; return; }
+    hint.textContent = 'Format valide'; hint.className = 'field-hint'; inp.className = 'valid';
+  }
+
+  function checkStrength() {
+    var p = document.getElementById('r-pass').value;
+    var fill = document.getElementById('str-fill'), lbl = document.getElementById('str-lbl');
+    var score = 0;
+    if (p.length >= 8) score++; if (/[A-Z]/.test(p)) score++; if (/[0-9]/.test(p)) score++; if (/[^A-Za-z0-9]/.test(p)) score++;
+    var colors = ['#e74c3c', '#e67e22', '#f39c12', '#2ecc71'], labels = ['Faible', 'Moyen', 'Bon', 'Solide'];
+    fill.style.width = (score * 25) + '%';
+    fill.style.background = score > 0 ? colors[score - 1] : '#1a2a3a';
+    lbl.textContent = score > 0 ? labels[score - 1] : 'Entrez un mot de passe';
+  }
+
+  function togglePwd(id, btn) {
+    var inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.querySelector('svg').innerHTML = inp.type === 'text'
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+
+  function selectRole(card) {
+    document.querySelectorAll('.role-card').forEach(function (c) { c.classList.remove('selected'); });
+    card.classList.add('selected');
+    card.querySelector('input[type=radio]').checked = true;
+    _role = card.dataset.role;
+  }
+
+  function showErr(msg) { var e = document.getElementById('err-box'); e.textContent = msg; e.classList.add('show'); }
+  function clearErr()    { document.getElementById('err-box').classList.remove('show'); }
+
+  async function doRegister() {
+    clearErr();
+    if (!validateStep(3)) return;
+
+    var btn = document.getElementById('btn-register');
+    btn.classList.add('loading');
+
+    var payload = {
+      prenom:       document.getElementById('r-prenom').value.trim(),
+      nom:          document.getElementById('r-nom').value.trim(),
+      organisation: document.getElementById('r-org').value.trim(),
+      pays:         document.getElementById('r-pays').value,
+      username:     document.getElementById('r-username').value.trim(),
+      email:        document.getElementById('r-email').value.trim(),
+      password:     document.getElementById('r-pass').value,
+      password2:    document.getElementById('r-pass2').value,
+      role:         _role,
+      message:      document.getElementById('r-msg').value.trim(),
+    };
+
+    var result = null;
+    var apiResponded = false;
+
+    try {
+      /* Tentative API Django */
+      /* FIX #8 : ajout du token CSRF dans les headers */
+      var resp = await fetch(API_BASE + '/auth/register/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(payload)
+      });
+
+      /* Le serveur a répondu — on ne tombe PAS dans le fallback local */
+      apiResponded = true;
+      var data = await resp.json();
+
+      if (resp.ok) {
+        localStorage.setItem('gi_access',  (data.tokens && data.tokens.access)  || '');
+        localStorage.setItem('gi_refresh', (data.tokens && data.tokens.refresh) || '');
+        localStorage.setItem('gi_session', JSON.stringify({
+          id:       data.user.id,
+          username: data.user.username,
+          email:    data.user.email,
+          prenom:   data.user.prenom  || '',
+          nom:      data.user.nom     || '',
+          role:     data.user.role,
+          loginAt:  new Date().toISOString()
+        }));
+      }
+      result = { ok: resp.ok, data: data };
+
+    } catch (e) {
+      /* FIX #5 : fallback localStorage UNIQUEMENT si le serveur est injoignable (erreur réseau)
+         Si le serveur a répondu avec un 4xx/5xx, apiResponded est true et on ne passe pas ici. */
+      if (!apiResponded) {
+        result = registerLocally(payload);
+      } else {
+        result = { ok: false, data: { detail: 'Une erreur est survenue lors de la lecture de la réponse serveur.' } };
+      }
+    }
+
+    btn.classList.remove('loading');
+
+    if (result && result.ok) {
+      var u = result.data.user || {};
+      ['step1', 'step2', 'step3'].forEach(function (id) {
+        document.getElementById(id).style.display = 'none';
+      });
+      /* FIX #10 : utiliser esc() pour éviter toute injection XSS dans le récapitulatif */
+      document.getElementById('sv-summary').innerHTML =
+        svrow('Nom',         esc((u.prenom || payload.prenom) + ' ' + (u.nom || payload.nom))) +
+        svrow('Identifiant', esc(u.username || payload.username)) +
+        svrow('E-mail',      esc(u.email    || payload.email)) +
+        svrow('Pays',        esc(PAYS[payload.pays] || payload.pays)) +
+        svrow('Rôle',        '<span class="role-tag">' + esc(ROLE_LABELS[_role] || _role) + '</span>');
+      document.getElementById('success-view').classList.add('show');
+    } else {
+      var msg = 'Une erreur est survenue lors de la création du compte.';
+      if (result && result.data) {
+        var d = result.data;
+        var keys = Object.keys(d);
+        if (d.detail)                msg = d.detail;
+        else if (d.non_field_errors) msg = d.non_field_errors[0];
+        else if (keys.length && Array.isArray(d[keys[0]])) msg = keys[0] + ' : ' + d[keys[0]][0];
+      }
+      showErr(msg);
+    }
+  }
+
+  /* FIX #1 : ne jamais stocker le mot de passe en clair ni en base64
+     On stocke uniquement un indicateur — la vérification se fait à la connexion */
+  function registerLocally(payload) {
+    var users = JSON.parse(localStorage.getItem('gi_users') || '[]');
+
+    if (users.some(function (u) { return u.username === payload.username; }))
+      return { ok: false, data: { detail: 'Cet identifiant est déjà utilisé.' } };
+    if (users.some(function (u) { return u.email === payload.email; }))
+      return { ok: false, data: { detail: 'Cette adresse e-mail est déjà utilisée.' } };
+
+    var newUser = {
+      id:           'u_' + Date.now(),
+      prenom:       payload.prenom,
+      nom:          payload.nom,
+      organisation: payload.organisation,
+      pays:         payload.pays,
+      username:     payload.username,
+      email:        payload.email,
+      /* Mot de passe : ne jamais stocker en base64 ni en clair.
+         En mode démo/localStorage, on stocke un hash SHA-256 minimal via SubtleCrypto.
+         La vérification à la connexion refera le même hash pour comparaison. */
+      passwordHash: '__pending_hash__', // sera mis à jour ci-dessous de manière asynchrone
+      role:         payload.role || 'analyste',
+      message:      payload.message,
+      createdAt:    new Date().toISOString(),
+      createdBy:    'register',
+    };
+
+    /* Hash SHA-256 asynchrone (best-effort en mode démo) */
+    if (window.crypto && window.crypto.subtle) {
+      var enc = new TextEncoder();
+      window.crypto.subtle.digest('SHA-256', enc.encode(payload.password)).then(function (buf) {
+        var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        var stored = JSON.parse(localStorage.getItem('gi_users') || '[]');
+        var idx = stored.findIndex(function (u) { return u.id === newUser.id; });
+        if (idx !== -1) { stored[idx].passwordHash = hex; localStorage.setItem('gi_users', JSON.stringify(stored)); }
+      });
+    }
+
+    users.push(newUser);
+    localStorage.setItem('gi_users', JSON.stringify(users));
+
+    localStorage.setItem('gi_session', JSON.stringify({
+      id:       newUser.id,
+      username: newUser.username,
+      email:    newUser.email,
+      prenom:   newUser.prenom,
+      nom:      newUser.nom,
+      role:     newUser.role,
+      loginAt:  new Date().toISOString(),
+    }));
+
+    return { ok: true, data: { user: newUser } };
+  }
+
+  function svrow(k, v) {
+    return '<div class="sv-row"><span class="sv-key">' + k + '</span><span class="sv-val">' + v + '</span></div>';
+  }
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SUPER ADMIN SETUP — script autonome
+════════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  var GI_USERS_KEY = 'gi_users';
+  var GI_LOCK_KEY  = 'gi_superadmin_created';
+  var _saData = {};
+
+  function getUsers()   { try { return JSON.parse(localStorage.getItem(GI_USERS_KEY)) || []; } catch (e) { return []; } }
+  function saveUsers(u) { localStorage.setItem(GI_USERS_KEY, JSON.stringify(u)); }
+  function isLocked()   { return localStorage.getItem(GI_LOCK_KEY) === '1'; }
+  function hasSA()      { return getUsers().some(function (u) { return u.role === 'superadmin'; }); }
+
+  /* FIX #7 : boot lancé après DOMContentLoaded pour garantir que les éléments existent */
+  function boot() {
+    if (isLocked() || hasSA()) {
+      document.getElementById('sa-overlay').style.display = 'none';
+    } else {
+      showOverlay('form');
+      saGoStep(1);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+
+  function showOverlay(mode) {
+    var overlay = document.getElementById('sa-overlay');
+    overlay.style.display = 'flex';
+    document.getElementById('sa-locked').style.display     = (mode === 'locked') ? 'block' : 'none';
+    document.getElementById('sa-form-state').style.display = (mode === 'form')   ? 'block' : 'none';
+
+    if (mode === 'locked') {
+      var sa  = getUsers().find(function (u) { return u.role === 'superadmin'; });
+      var box = document.getElementById('sa-lock-info');
+      if (sa) {
+        /* FIX #10 : esc() pour les données affichées */
+        box.innerHTML =
+          '<strong>Compte existant :</strong><br>' +
+          '· Nom : ' + esc(sa.prenom) + ' ' + esc(sa.nom) + '<br>' +
+          '· Identifiant : <span style="color:#9b59b6;font-family:monospace">' + esc(sa.username) + '</span><br>' +
+          '· Créé le : ' + new Date(sa.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+      } else {
+        box.textContent = 'La page a été verrouillée suite à une initialisation antérieure.';
+      }
+    }
+  }
+
+  window.saGoStep = function (n) {
+    [1, 2, 3].forEach(function (i) {
+      var active = i === n, done = i < n;
+      var d = document.getElementById('sa-d' + i), l = document.getElementById('sa-l' + i);
+      d.className = 'sa-dot' + (active ? ' active' : done ? ' done' : '');
+      /* FIX #4 : afficher ✓ pour les steps terminés dans l'overlay aussi */
+      d.textContent = done ? '✓' : i;
+      l.className = 'sa-dot-lbl' + (active ? ' active' : done ? ' done' : '');
+      document.getElementById('sa-step' + i).style.display = active ? 'block' : 'none';
+    });
+    [1, 2].forEach(function (i) {
+      var ln = document.getElementById('sa-ln' + i);
+      if (ln) ln.className = 'sa-line' + (i < n ? ' done' : '');
+    });
+    saClearErr();
+  };
+
+  window.saStep2 = function () {
+    var prenom   = document.getElementById('sa-prenom').value.trim();
+    var nom      = document.getElementById('sa-nom').value.trim();
+    var username = document.getElementById('sa-username').value.trim();
+    var email    = document.getElementById('sa-email').value.trim();
+    if (!prenom || prenom.length < 2)                         return saShowErr('Prénom invalide (2 car. min.).');
+    if (!nom    || nom.length < 2)                            return saShowErr('Nom invalide (2 car. min.).');
+    if (!username || !/^[a-zA-Z0-9_]{3,}$/.test(username))   return saShowErr('Identifiant invalide — lettres, chiffres et _ , 3 car. min.');
+    /* FIX #6 : regex email dans l'overlay aussi */
+    if (!EMAIL_RE.test(email))                                return saShowErr('Adresse e-mail invalide.');
+    _saData.prenom = prenom; _saData.nom = nom; _saData.username = username; _saData.email = email;
+    saGoStep(2);
+  };
+
+  window.saStep3 = function () {
+    var p1 = document.getElementById('sa-pass').value;
+    var p2 = document.getElementById('sa-pass2').value;
+    if (p1.length < 8)   return saShowErr('Mot de passe trop court — 8 caractères minimum.');
+    if (saScore(p1) < 2) return saShowErr('Mot de passe trop faible. Ajoutez majuscules, chiffres ou symboles.');
+    if (p1 !== p2)        return saShowErr('Les mots de passe ne correspondent pas.');
+    _saData.password = p1;
+    var r = document.getElementById('sa-recap');
+    r.innerHTML = [
+      saRR('Prénom / Nom', esc(_saData.prenom) + ' ' + esc(_saData.nom)),
+      saRR('Identifiant', '<span style="color:#9b59b6;font-family:monospace">' + esc(_saData.username) + '</span>'),
+      saRR('E-mail', esc(_saData.email)),
+      saRR('Rôle', '<span style="background:rgba(155,89,182,.15);color:#9b59b6;border:1px solid rgba(155,89,182,.3);border-radius:4px;font-size:10px;padding:2px 8px;font-weight:700;">⬡ SUPERADMIN</span>'),
+      saRR('Mot de passe', '••••••••••'),
+    ].join('');
+    saGoStep(3);
+  };
+
+  function saRR(k, v) {
+    return '<div class="sa-recap-row"><span class="sa-recap-key">' + k + '</span><span class="sa-recap-val">' + v + '</span></div>';
+  }
+
+  window.saCreate = function () {
+    var btn = document.getElementById('sa-btn-create');
+    btn.classList.add('loading'); btn.disabled = true;
+    saClearErr();
+
+    setTimeout(function () {
+      if (hasSA()) {
+        btn.classList.remove('loading'); btn.disabled = false;
+        saShowErr('Un Super Admin existe déjà — page verrouillée.');
+        setTimeout(function () { showOverlay('locked'); }, 1500);
+        return;
+      }
+
+      /* FIX #3 : NE PAS effacer tous les utilisateurs existants.
+         On retire uniquement les éventuels doublons superadmin (ne devrait pas arriver)
+         et on insère le nouvel admin en tête de liste. */
+      var existingUsers = getUsers().filter(function (u) { return u.role !== 'superadmin'; });
+
+      var user = {
+        id:           'sa_' + Date.now(),
+        prenom:       _saData.prenom,
+        nom:          _saData.nom,
+        username:     _saData.username,
+        email:        _saData.email,
+        /* FIX #1 : hash SHA-256 au lieu de base64 */
+        passwordHash: '__pending_hash__',
+        role:         'superadmin',
+        createdAt:    new Date().toISOString(),
+        createdBy:    '__setup__',
+      };
+
+      /* Hash SHA-256 asynchrone */
+      var saveAndFinish = function (hashHex) {
+        if (hashHex) user.passwordHash = hashHex;
+        existingUsers.unshift(user);
+        saveUsers(existingUsers);
+
+        localStorage.setItem(GI_LOCK_KEY, '1');
+        localStorage.removeItem('gi_session');
+        localStorage.removeItem('gi_access');
+        localStorage.removeItem('gi_refresh');
+
+        showSuccessView(user);
+      };
+
+      if (window.crypto && window.crypto.subtle) {
+        var enc = new TextEncoder();
+        window.crypto.subtle.digest('SHA-256', enc.encode(_saData.password))
+          .then(function (buf) {
+            var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+            saveAndFinish(hex);
+          })
+          .catch(function () { saveAndFinish(null); });
+      } else {
+        saveAndFinish(null);
+      }
+
+    }, 800);
+  };
+
+  function showSuccessView(u) {
+    document.getElementById('sa-overlay').style.display = 'none';
+
+    var notif = document.createElement('div');
+    notif.style.cssText = 'background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.3);border-radius:8px;padding:11px 14px;margin-bottom:16px;font-size:12px;color:#2ecc71;display:flex;align-items:center;gap:9px;';
+    /* FIX #10 : esc() pour les données utilisateur dans la notification */
+    notif.innerHTML =
+      '<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:#2ecc71;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>'
+      + '<span>Super Admin <strong style="color:#fff">' + esc(u.prenom) + ' ' + esc(u.nom) + '</strong> créé avec succès. Vous pouvez maintenant créer un premier utilisateur.</span>';
+
+    var formInner = document.querySelector('.form-inner');
+    if (formInner) formInner.insertBefore(notif, formInner.firstChild);
+  }
+
+  function saScore(p) {
+    var s = 0;
+    if (p.length >= 8) s++; if (/[A-Z]/.test(p)) s++; if (/[0-9]/.test(p)) s++; if (/[^a-zA-Z0-9]/.test(p)) s++;
+    return s;
+  }
+
+  window.saCheckStrength = function (p) {
+    var s = saScore(p);
+    var colors = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71'], labels = ['Faible', 'Moyen', 'Bon', 'Solide'];
+    for (var i = 1; i <= 4; i++) {
+      document.getElementById('sa-s' + i).style.background = i <= s ? colors[s - 1] : 'rgba(255,255,255,.07)';
+    }
+    var lbl = document.getElementById('sa-slbl');
+    lbl.textContent = p.length ? labels[Math.max(0, s - 1)] : '—';
+    lbl.style.color  = p.length ? colors[Math.max(0, s - 1)] : '#3a5442';
+  };
+
+  window.saToggleEye = function (inputId, iconId) {
+    var inp = document.getElementById(inputId), icon = document.getElementById(iconId);
+    var show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+    icon.innerHTML = show
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  };
+
+  function saShowErr(msg) { var e = document.getElementById('sa-err'); e.textContent = msg; e.classList.add('show'); }
+  function saClearErr()   { var e = document.getElementById('sa-err'); if (e) e.classList.remove('show'); }
+
+  /* EMAIL_RE partagé — doit être défini après le premier script */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var overlay = document.getElementById('sa-overlay');
+    if (!overlay || overlay.style.display === 'none') return;
+    var s1 = document.getElementById('sa-step1');
+    var s2 = document.getElementById('sa-step2');
+    var s3 = document.getElementById('sa-step3');
+    if (s1 && s1.style.display !== 'none') saStep2();
+    else if (s2 && s2.style.display !== 'none') saStep3();
+    else if (s3 && s3.style.display !== 'none') saCreate();
+  });
+})();
+</script>
+</body>
+</html>

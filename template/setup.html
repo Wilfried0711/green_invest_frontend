@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Green Invest — Configuration initiale</title>
+  <link rel="shortcut icon" href="assets/images/favicon.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #2ecc71; --green-dk: #1a8a4a; --green-xl: #0d2b1a;
+      --bg: #060e14; --card: rgba(8, 18, 28, 0.90);
+      --border: rgba(46, 204, 113, 0.15); --text: #ddeae2; --muted: #5a7a62;
+    }
+    html, body { min-height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+    .bg-scene {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 80% 20%, rgba(10,50,25,.55) 0%, transparent 65%),
+        radial-gradient(ellipse 80% 70% at 10% 80%, rgba(18,55,28,.48) 0%, transparent 60%),
+        url('https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=1600&q=80') center/cover no-repeat;
+    }
+    .bg-scene::after { content: ''; position: absolute; inset: 0; background: rgba(3, 9, 6, .80); }
+
+    .page { position: relative; z-index: 10; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 20px; }
+
+    .card {
+      width: 100%; max-width: 500px;
+      background: var(--card);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 44px 48px;
+    }
+
+    /* Header */
+    .card-header { text-align: center; margin-bottom: 32px; }
+    .card-icon {
+      width: 52px; height: 52px; margin: 0 auto 16px;
+      background: linear-gradient(135deg, var(--green-dk), var(--green));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-icon svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .card-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .card-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* Steps */
+    .steps { display: flex; align-items: center; justify-content: center; margin-bottom: 28px; }
+    .step { display: flex; align-items: center; gap: 7px; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      font-family: 'Syne', sans-serif; transition: all .3s;
+    }
+    .step-num.active { border-color: var(--green); color: var(--green); background: var(--green-xl); }
+    .step-num.done { border-color: var(--green); background: var(--green); color: #fff; }
+    .step-num.done::after { content: ''; }
+    .step-lbl { font-size: 11px; color: var(--muted); }
+    .step-lbl.active { color: var(--green); font-weight: 600; }
+    .step-sep { width: 32px; height: 1px; background: rgba(255,255,255,.1); margin: 0 8px; transition: background .3s; }
+    .step-sep.done { background: var(--green); }
+
+    /* Notice */
+    .notice {
+      background: rgba(46,204,113,.07);
+      border: 1px solid rgba(46,204,113,.18);
+      border-radius: 7px; padding: 11px 14px;
+      font-size: 12px; color: #6bbf88; line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    /* Error */
+    .error-msg {
+      background: rgba(231,76,60,.1); border: 1px solid rgba(231,76,60,.25);
+      border-radius: 6px; padding: 10px 13px; font-size: 12px; color: #c0392b;
+      margin-bottom: 14px; display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* Fields */
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 7px; }
+    .field-wrap { position: relative; }
+    .field-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; display: flex; align-items: center; opacity: .38; }
+    .field-icon svg { width: 14px; height: 14px; stroke: var(--text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .field input {
+      width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 7px; padding: 11px 13px 11px 38px; color: var(--text); font-size: 13px;
+      font-family: 'DM Sans', sans-serif; outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(46,204,113,.1); }
+    .field input::placeholder { color: #1e3328; }
+    .eye-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; opacity: .38; transition: opacity .2s; }
+    .eye-btn:hover { opacity: .75; }
+    .eye-btn svg { width: 14px; height: 14px; stroke: var(--text); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Strength */
+    .strength-wrap { margin-top: 7px; }
+    .strength-track { height: 2px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 2px; transition: width .3s, background .3s; width: 0; }
+    .strength-lbl { font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, var(--green-dk), var(--green));
+      border: none; border-radius: 7px; padding: 13px; color: #fff; font-size: 13px;
+      font-weight: 700; font-family: 'Syne', sans-serif; letter-spacing: .3px;
+      cursor: pointer; transition: transform .15s, box-shadow .15s, opacity .15s; margin-top: 8px;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(46,204,113,.25); }
+    .btn-primary.loading { opacity: .65; pointer-events: none; }
+    .spinner { display: none; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.35); border-right-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; vertical-align: middle; margin-right: 7px; }
+    .btn-primary.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-secondary { width: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); border-radius: 7px; padding: 11px; color: var(--muted); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .15s; margin-top: 8px; }
+    .btn-secondary:hover { background: rgba(255,255,255,.08); color: var(--text); }
+
+    .footer-link { text-align: center; margin-top: 20px; font-size: 12px; color: var(--muted); }
+    .footer-link a { color: var(--green); text-decoration: none; font-weight: 500; }
+    .footer-link a:hover { text-decoration: underline; }
+
+    /* Success */
+    .success-view { display: none; text-align: center; padding: 12px 0; }
+    .success-view.show { display: block; }
+    .success-icon { width: 56px; height: 56px; margin: 0 auto 20px; background: rgba(46,204,113,.12); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .success-icon svg { width: 26px; height: 26px; stroke: var(--green); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .success-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .success-sub { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+    .summary-card { background: rgba(46,204,113,.06); border: 1px solid var(--border); border-radius: 9px; padding: 14px 18px; margin-bottom: 22px; text-align: left; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+    .summary-row:last-child { border-bottom: none; }
+    .sr-key { font-size: 11px; color: var(--muted); }
+    .sr-val { font-size: 12px; font-weight: 500; }
+    .role-tag { font-size: 10px; font-weight: 600; padding: 2px 9px; border-radius: 4px; background: rgba(46,204,113,.12); color: var(--green); border: 1px solid var(--border); }
+
+    @media (max-width: 540px) { .card { padding: 28px 22px; } .row2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div class="bg-scene"></div>
+
+<div class="page">
+  <div class="card">
+
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="card-title">Configuration initiale</div>
+      <div class="card-sub">Création du compte administrateur principal de la plateforme</div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num active" id="s1">1</div>
+        <div class="step-lbl active" id="sl1">Identité</div>
+      </div>
+      <div class="step-sep" id="sep1"></div>
+      <div class="step">
+        <div class="step-num" id="s2">2</div>
+        <div class="step-lbl" id="sl2">Sécurité</div>
+      </div>
+      <div class="step-sep" id="sep2"></div>
+      <div class="step">
+        <div class="step-num" id="s3">3</div>
+        <div class="step-lbl" id="sl3">Confirmation</div>
+      </div>
+    </div>
+
+    <div id="form-section">
+      <div class="notice">
+        Ce formulaire est accessible une seule fois. Une fois le compte administrateur créé, cette page sera désactivée.
+      </div>
+      <div class="error-msg" id="err-msg"></div>
+
+      <!-- Étape 1 -->
+      <div id="step1">
+        <div class="row2">
+          <div class="field">
+            <label>Prénom</label>
+            <div class="field-wrap">
+              <span class="field-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              <input type="text" id="prenom" placeholder="Jean">
+            </div>
+          </div>
+          <div class="field">
+            <label>Nom</label>
+            <div class="field-wrap">
+              <span class="field-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              <input type="text" id="nom" placeholder="Dupont">
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Identifiant</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <input type="text" id="username" placeholder="admin" autocomplete="username">
+          </div>
+        </div>
+        <div class="field">
+          <label>Adresse e-mail</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+            <input type="email" id="email" placeholder="admin@greeninvest.ci">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="goStep2()">
+          <span class="spinner"></span>Continuer
+        </button>
+      </div>
+
+      <!-- Étape 2 -->
+      <div id="step2" style="display:none">
+        <div class="field">
+          <label>Mot de passe</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="pass1" placeholder="8 caractères minimum" oninput="checkStrength()">
+            <button class="eye-btn" type="button" onclick="togglePwd('pass1', this)" aria-label="Afficher">
+              <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="strength-wrap">
+            <div class="strength-track"><div class="strength-fill" id="str-fill"></div></div>
+            <div class="strength-lbl" id="str-lbl">Entrez un mot de passe</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Confirmation du mot de passe</label>
+          <div class="field-wrap">
+            <span class="field-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="pass2" placeholder="Répéter le mot de passe">
+            <button class="eye-btn" type="button" onclick="togglePwd('pass2', this)" aria-label="Afficher">
+              <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-create" onclick="createAdmin()">
+          <span class="spinner"></span>Créer le compte administrateur
+        </button>
+        <button class="btn-secondary" onclick="backStep1()">Retour</button>
+      </div>
+    </div>
+
+    <!-- Succès -->
+    <div class="success-view" id="success-view">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="success-title">Compte créé</div>
+      <div class="success-sub">L'administrateur principal a été configuré. Vous pouvez maintenant vous connecter.</div>
+      <div class="summary-card" id="summary"></div>
+      <a href="login.html" class="btn-primary" style="display:block;text-decoration:none;text-align:center">Accéder à la connexion</a>
+    </div>
+
+    <div class="footer-link" id="footer-link">
+      Déjà un compte ? <a href="login.html">Se connecter</a>
+    </div>
+
+  </div>
+</div>
+
+<script src="assets/js/gi-auth.js"></script>
+<script>
+  GI_GUARD.redirectIfLogged();
+
+  var _data = {};
+
+  /* ──────────────────────────────────────────
+     Helpers localStorage (mode 100 % local)
+  ────────────────────────────────────────── */
+  function getUsers()   { return JSON.parse(localStorage.getItem('gi_users') || '[]'); }
+  function saveUsers(u) { localStorage.setItem('gi_users', JSON.stringify(u)); }
+  function superadminExists() {
+    return getUsers().some(function(u){ return u.role === 'superadmin'; });
+  }
+
+  /* Vérifier si superadmin existe déjà (local first, API en bonus) */
+  (async function () {
+    // Vérification locale immédiate
+    if (superadminExists()) {
+      lockPage();
+      return;
+    }
+    // Tentative API (optionnelle — ne bloque pas si indisponible)
+    try {
+      var exists = await GI.checkSetup();
+      if (exists) { lockPage(); }
+    } catch (e) { /* API indisponible — on continue en mode local */ }
+  })();
+
+  function lockPage() {
+    document.getElementById('form-section').innerHTML =
+      '<div class="notice" style="text-align:center">' +
+        '<svg viewBox="0 0 24 24" width="22" height="22" style="stroke:#6bbf88;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px;display:block;margin-inline:auto"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>' +
+        'Un administrateur principal est déjà configuré.<br>Cette page est désactivée de façon permanente.' +
+        '<br><br><a href="login.html" style="color:var(--green);font-weight:600">Se connecter →</a>' +
+      '</div>';
+    document.getElementById('footer-link').style.display = 'none';
+  }
+
+  function showErr(msg) { var e = document.getElementById('err-msg'); e.textContent = msg; e.classList.add('show'); }
+  function clearErr() { document.getElementById('err-msg').classList.remove('show'); }
+
+  function goStep2() {
+    clearErr();
+    var prenom = document.getElementById('prenom').value.trim();
+    var nom = document.getElementById('nom').value.trim();
+    var username = document.getElementById('username').value.trim();
+    var email = document.getElementById('email').value.trim();
+    if (!prenom || !nom) { showErr('Le prénom et le nom sont obligatoires.'); return; }
+    if (!username || !/^[a-zA-Z0-9_]{3,}$/.test(username)) { showErr('Identifiant invalide — 3 caractères min, lettres et chiffres uniquement.'); return; }
+    if (!email || !email.includes('@')) { showErr('Adresse e-mail invalide.'); return; }
+    _data = { prenom, nom, username, email };
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = 'block';
+    setStep(2);
+  }
+
+  function backStep1() {
+    document.getElementById('step2').style.display = 'none';
+    document.getElementById('step1').style.display = 'block';
+    setStep(1); clearErr();
+  }
+
+  function setStep(n) {
+    for (var i = 1; i <= 3; i++) {
+      var dot = document.getElementById('s' + i);
+      var lbl = document.getElementById('sl' + i);
+      if (i < n) { dot.className = 'step-num done'; dot.textContent = ''; lbl.className = 'step-lbl'; }
+      else if (i === n) { dot.className = 'step-num active'; dot.textContent = i; lbl.className = 'step-lbl active'; }
+      else { dot.className = 'step-num'; dot.textContent = i; lbl.className = 'step-lbl'; }
+    }
+    for (var j = 1; j <= 2; j++) {
+      document.getElementById('sep' + j).className = j < n ? 'step-sep done' : 'step-sep';
+    }
+  }
+
+  function checkStrength() {
+    var p = document.getElementById('pass1').value;
+    var fill = document.getElementById('str-fill');
+    var lbl = document.getElementById('str-lbl');
+    var score = 0;
+    if (p.length >= 8) score++;
+    if (/[A-Z]/.test(p)) score++;
+    if (/[0-9]/.test(p)) score++;
+    if (/[^A-Za-z0-9]/.test(p)) score++;
+    var colors = ['#e74c3c', '#e67e22', '#f39c12', '#2ecc71'];
+    var labels = ['Faible', 'Moyen', 'Bon', 'Solide'];
+    fill.style.width = (score * 25) + '%';
+    fill.style.background = score > 0 ? colors[score - 1] : '#1a2a3a';
+    lbl.textContent = score > 0 ? labels[score - 1] : 'Entrez un mot de passe';
+  }
+
+  function togglePwd(id, btn) {
+    var inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.querySelector('svg').innerHTML = inp.type === 'text'
+      ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>'
+      : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  }
+
+  async function createAdmin() {
+    clearErr();
+    var p1 = document.getElementById('pass1').value;
+    var p2 = document.getElementById('pass2').value;
+    if (p1.length < 8) { showErr('Le mot de passe doit contenir au moins 8 caractères.'); return; }
+    if (p1 !== p2)     { showErr('Les mots de passe ne correspondent pas.'); return; }
+
+    var btn = document.getElementById('btn-create');
+    btn.classList.add('loading');
+
+    /* ── 1. Sauvegarde locale (toujours) — purge tous les utilisateurs existants ── */
+    var superAdmin = {
+      id:        'u_' + Date.now(),
+      prenom:    _data.prenom,
+      nom:       _data.nom,
+      username:  _data.username,
+      email:     _data.email,
+      password:  btoa(p1),
+      role:      'superadmin',
+      createdAt: new Date().toISOString(),
+      createdBy: 'setup',
+    };
+    localStorage.setItem('gi_users', JSON.stringify([superAdmin]));
+
+    /* ── 2. Tentative API Django (optionnelle) ── */
+    try {
+      await GI.setupSuperAdmin({
+        prenom: _data.prenom, nom: _data.nom,
+        username: _data.username, email: _data.email,
+        password: p1, password2: p2,
+      });
+    } catch (e) { /* API indisponible — mode local uniquement */ }
+
+    btn.classList.remove('loading');
+
+    /* ── 3. Affichage succès ── */
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('footer-link').style.display  = 'none';
+    setStep(3);
+    document.getElementById('summary').innerHTML =
+      srow('Nom', (_data.prenom + ' ' + _data.nom)) +
+      srow('Identifiant', _data.username) +
+      srow('E-mail', _data.email) +
+      srow('Rôle', '<span class="role-tag">Administrateur principal</span>');
+    document.getElementById('success-view').classList.add('show');
+  }
+
+  function srow(k, v) {
+    return '<div class="summary-row"><span class="sr-key">' + k + '</span><span class="sr-val">' + v + '</span></div>';
+  }
+</script>
+</body>
+</html>
